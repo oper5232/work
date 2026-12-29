@@ -1,0 +1,9 @@
+dist/
+android-overtime/.gradle/
+android-overtime/build/
+android-overtime/app/build/
+android-overtime/app/src/main/assets/
+*.p12
+*.jks
+*.keystore
+signing-info.txt

@@ -1,0 +1,71 @@
+name: Build Overtime Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'overtime/**'
+      - 'android-overtime/**'
+      - '.github/workflows/build-overtime-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle 8.11.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Bundle overtime/index.html into Android assets
+        run: |
+          mkdir -p android-overtime/app/src/main/assets
+          cp overtime/index.html android-overtime/app/src/main/assets/index.html
+
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "ERROR: ANDROID_KEYSTORE_B64 secret is missing."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/overtime-release.p12"
+          test -s "$RUNNER_TEMP/overtime-release.p12"
+
+      - name: Build signed release APK
+        working-directory: android-overtime
+        env:
+          SIGNING_KEYSTORE_PATH: ${{ runner.temp }}/overtime-release.p12
+          SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle :app:assembleRelease --no-daemon
+
+      - name: Verify APK signature
+        run: |
+          BUILD_TOOLS="$(ls -1 "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --verbose android-overtime/app/build/outputs/apk/release/app-release.apk
+          mkdir -p release-out
+          cp android-overtime/app/build/outputs/apk/release/app-release.apk release-out/overtime-record-v1.0.0.apk
+          ls -lh release-out/overtime-record-v1.0.0.apk
+
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: overtime-record-apk
+          path: release-out/overtime-record-v1.0.0.apk
+          retention-days: 90

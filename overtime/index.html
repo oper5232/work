@@ -1736,7 +1736,12 @@
         e.memo || ''
       ].map(csvCell).join(','));
     });
-    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const payload = '\uFEFF' + lines.join('\r\n');
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+      window.AndroidBridge.saveFile(filename, 'text/csv', payload);
+      return;
+    }
+    const blob = new Blob([payload], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -1911,11 +1916,17 @@
 
   // Backup / Restore / Clear
   el.btnBackupJson.addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const filename = `잔업기록_백업_${getTodayStr()}.json`;
+    const payload = JSON.stringify(data, null, 2);
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveFile === 'function') {
+      window.AndroidBridge.saveFile(filename, 'application/json', payload);
+      return;
+    }
+    const blob = new Blob([payload], { type: 'application/json;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `잔업기록_백업_${getTodayStr()}.json`;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1963,8 +1974,8 @@
     showToast('모든 기록을 삭제했어요.');
   });
 
-  // Service Worker registration (only on http/https so file:// works cleanly)
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+  // Service Worker registration (only on web http/https, skip inside APK asset loader)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:') && location.hostname !== 'appassets.androidplatform.net') {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
