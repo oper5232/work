@@ -1,0 +1,1982 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>잔업 기록</title>
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="잔업 기록">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-sub: #f8fafc;
+    --header: #0f172a;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #cbd5e1;
+    --line-soft: #e2e8f0;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+
+    /* 분류별 색상 */
+    --ot-bg: #dbeafe;
+    --ot-ink: #1e40af;
+    --ot-bar: #2563eb;
+
+    --edu-bg: #ccfbf1;
+    --edu-ink: #0f766e;
+    --edu-bar: #0d9488;
+
+    --hol-bg: #ffedd5;
+    --hol-ink: #c2410c;
+    --hol-bar: #ea580c;
+
+    --danger: #b91c1c;
+    --danger-soft: #fee2e2;
+
+    --radius: 14px;
+    --fs: 15px;
+    --tap: 48px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  body.large-text {
+    --fs: 18px;
+    --tap: 56px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    font-size: var(--fs);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font-family: inherit; font-size: inherit; }
+
+  /* Header */
+  .topbar {
+    background: var(--header);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+  }
+  .topbar-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 0.95em;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.1em;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  /* Container */
+  .app-main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 12px 96px;
+  }
+  .hidden { display: none !important; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+  .card-title {
+    margin: 0 0 4px;
+    font-size: 1.04em;
+    font-weight: 700;
+  }
+  .card-sub {
+    margin: 0 0 12px;
+    font-size: 0.84em;
+    color: var(--muted);
+  }
+
+  /* Form controls */
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.88em;
+    color: #334155;
+    margin-bottom: 6px;
+  }
+  .input, .select {
+    width: 100%;
+    min-height: var(--tap);
+    padding: 8px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .input:focus, .select:focus {
+    outline: 3px solid rgba(29, 78, 216, 0.22);
+    border-color: var(--primary);
+  }
+
+  .date-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .date-row .input { flex: 1; }
+  .quick-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .chip {
+    border: 1.5px solid var(--line);
+    background: var(--surface-sub);
+    color: var(--ink);
+    min-height: 40px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.86em;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  /* Holiday big checkbox */
+  .holiday-check-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--tap);
+    padding: 12px 14px;
+    border: 2px solid #fdba74;
+    background: #fff7ed;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 700;
+    color: #9a3412;
+    user-select: none;
+  }
+  .holiday-check-box input {
+    width: 24px;
+    height: 24px;
+    accent-color: #ea580c;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Large text toggle row inside Settings */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: var(--tap);
+    padding: 10px 14px;
+    border: 1.5px solid var(--line-soft);
+    background: var(--surface-sub);
+    border-radius: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-row input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .toggle-title {
+    font-weight: 700;
+    font-size: 0.94em;
+  }
+  .toggle-desc {
+    font-size: 0.8em;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .preview-box {
+    background: #eff6ff;
+    border: 1.5px solid #93c5fd;
+    border-radius: 12px;
+    padding: 13px 15px;
+    margin: 14px 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .preview-box.hol { background: #fff7ed; border-color: #fdba74; }
+  .preview-box.edu { background: #f0fdfa; border-color: #5eead4; }
+  .preview-amount {
+    font-size: 1.38em;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #0f172a;
+  }
+  .preview-formula {
+    font-size: 0.83em;
+    color: #334155;
+    width: 100%;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    border: 0;
+    border-radius: 11px;
+    min-height: var(--tap);
+    padding: 10px 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; flex: 1; }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-secondary { background: #e2e8f0; color: #0f172a; }
+  .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #fca5a5; }
+  .btn-sm { min-height: 36px; padding: 5px 11px; font-size: 0.82em; border-radius: 8px; }
+  .btn-block { width: 100%; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .b-ot { background: var(--ot-bg); color: var(--ot-ink); }
+  .b-edu { background: var(--edu-bg); color: var(--edu-ink); }
+  .b-hol { background: var(--hol-bg); color: var(--hol-ink); }
+
+  /* Entry item list */
+  .entry-list { display: flex; flex-direction: column; gap: 8px; }
+  .entry-item {
+    border: 1px solid var(--line-soft);
+    border-radius: 11px;
+    padding: 11px 12px;
+    background: var(--surface-sub);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .entry-main { min-width: 0; flex: 1; }
+  .entry-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.92em;
+  }
+  .entry-memo {
+    font-size: 0.82em;
+    color: var(--muted);
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .entry-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .entry-amt {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.98em;
+  }
+  .entry-actions {
+    display: flex;
+    gap: 5px;
+    margin-top: 4px;
+    justify-content: flex-end;
+  }
+
+  /* Data Tab: Period Nav */
+  .period-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .period-btn {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .period-center { text-align: center; }
+  .period-title {
+    font-size: 1.16em;
+    font-weight: 800;
+  }
+  .period-sub {
+    font-size: 0.82em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Summary Totals */
+  .total-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .hero-label { font-size: 0.84em; color: #cbd5e1; font-weight: 600; }
+  .hero-amount {
+    font-size: 1.9em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    margin: 4px 0 10px;
+  }
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.88em;
+    color: #e2e8f0;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    padding-top: 10px;
+  }
+
+  .sub-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .sub-kpi {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    padding: 11px 10px;
+    box-shadow: var(--shadow);
+    border-top: 4px solid var(--line);
+  }
+  .sub-kpi.ot { border-top-color: var(--ot-bar); }
+  .sub-kpi.edu { border-top-color: var(--edu-bar); }
+  .sub-kpi.hol { border-top-color: var(--hol-bar); }
+  .sub-kpi-name { font-size: 0.8em; font-weight: 700; color: var(--muted); }
+  .sub-kpi-hrs { font-size: 1.15em; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .sub-kpi-amt { font-size: 0.78em; color: #334155; font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+  /* Calendar */
+  .cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.78em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .cal-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+  .cal-dow {
+    text-align: center;
+    font-size: 0.76em;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 4px 0;
+  }
+  .cal-dow.sun { color: #dc2626; }
+  .cal-dow.sat { color: #2563eb; }
+
+  .cal-cell {
+    min-height: 62px;
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    background: #fff;
+    padding: 3px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .cal-cell:hover { border-color: var(--primary); }
+  .cal-cell.out {
+    background: #f1f5f9;
+    opacity: 0.42;
+    cursor: default;
+  }
+  .cal-cell.selected {
+    border: 2px solid var(--primary);
+    background: #eff6ff;
+  }
+  .cal-cell.today .cal-day {
+    background: var(--header);
+    color: #fff;
+    border-radius: 999px;
+    padding: 0 5px;
+    display: inline-block;
+  }
+  .cal-day-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2px;
+  }
+  .cal-day {
+    font-size: 0.75em;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .cal-cell.sun .cal-day { color: #dc2626; }
+  .cal-cell.sat .cal-day { color: #2563eb; }
+  .cal-cell.today .cal-day { color: #fff; }
+
+  .cal-pill {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.25;
+    padding: 1px 3px;
+    border-radius: 4px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .cal-pill.ot { background: var(--ot-bg); color: var(--ot-ink); }
+  .cal-pill.edu { background: var(--edu-bg); color: var(--edu-ink); }
+  .cal-pill.hol { background: var(--hol-bg); color: var(--hol-ink); }
+
+  /* Settings Cards */
+  .rule-card {
+    border: 1.5px solid var(--line-soft);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: var(--surface-sub);
+  }
+  .rule-card.ot { border-left: 5px solid var(--ot-bar); }
+  .rule-card.edu { border-left: 5px solid var(--edu-bar); }
+  .rule-card.hol { border-left: 5px solid var(--hol-bar); }
+  .rule-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .rule-name { font-weight: 800; font-size: 1em; }
+  .rule-preview {
+    font-size: 0.8em;
+    font-weight: 700;
+    color: var(--primary);
+    background: #eff6ff;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .hint {
+    font-size: 0.8em;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+  .settings-footnote {
+    font-size: 0.78em;
+    color: var(--muted);
+    text-align: center;
+    padding: 4px 8px 12px;
+    line-height: 1.5;
+  }
+
+  /* Bottom Tab Bar */
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #ffffff;
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+    z-index: 45;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .tabbar-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .tab-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    min-height: 60px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-weight: 700;
+    font-size: 0.86em;
+    cursor: pointer;
+    position: relative;
+  }
+  .tab-btn .ico { font-size: 1.25em; line-height: 1; }
+  .tab-btn.active { color: var(--primary); }
+  .tab-btn.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 20%;
+    right: 20%;
+    height: 3px;
+    background: var(--primary);
+    border-radius: 0 0 3px 3px;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 20px 12px;
+    color: var(--muted);
+    font-size: 0.88em;
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    background: var(--surface-sub);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 76px;
+    transform: translateX(-50%) translateY(14px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 11px;
+    font-size: 0.88em;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 90;
+    max-width: 90vw;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 420px) {
+    .cal-cell { min-height: 58px; padding: 2px 1px; }
+    .cal-pill { font-size: 10px; padding: 1px 2px; }
+    .sub-kpi { padding: 9px 7px; }
+    .sub-kpi-hrs { font-size: 1.05em; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">근</div>
+      <h1>잔업 기록</h1>
+    </div>
+  </div>
+</header>
+
+<main class="app-main">
+  <!-- ================= TAB 1: 입력 ================= -->
+  <section id="tabInput">
+    <div class="card">
+      <h2 class="card-title" id="formTitle">간편 기록 입력</h2>
+      <p class="card-sub">분류와 시간만 고르면 설정된 시급·배수로 바로 계산돼요.</p>
+
+      <form id="entryForm" novalidate>
+        <div class="field">
+          <label class="label" for="inpDate">날짜</label>
+          <div class="date-row">
+            <input id="inpDate" type="date" class="input" required>
+            <button id="btnDateToday" type="button" class="btn btn-secondary btn-sm" style="min-height:var(--tap);">오늘</button>
+            <button id="btnDateYesterday" type="button" class="btn btn-secondary btn-sm" style="min-height:var(--tap);">어제</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="inpCategory">분류</label>
+          <select id="inpCategory" class="select">
+            <option value="잔업">잔업</option>
+            <option value="교육">교육</option>
+            <option value="휴일 출근">휴일 출근</option>
+          </select>
+        </div>
+
+        <!-- 잔업 / 교육 시간 입력 영역 -->
+        <div id="standardHoursWrap" class="field">
+          <label class="label" for="inpHoursSelect">시간 선택</label>
+          <select id="inpHoursSelect" class="select"></select>
+          <div id="customHoursWrap" class="hidden" style="margin-top:8px;">
+            <input id="inpHoursCustom" type="number" class="input" min="0.1" max="24" step="0.1" placeholder="예: 2.3 (시간 단위 입력)">
+          </div>
+          <div class="quick-chip-row" id="quickHourChips">
+            <button type="button" class="chip" data-qh="1">1h</button>
+            <button type="button" class="chip" data-qh="2">2h</button>
+            <button type="button" class="chip" data-qh="3">3h</button>
+            <button type="button" class="chip" data-qh="4">4h</button>
+          </div>
+        </div>
+
+        <!-- 휴일 출근 체크 영역 -->
+        <div id="holidayWrap" class="field hidden">
+          <label class="holiday-check-box">
+            <input id="inpHolidayCheck" type="checkbox" checked>
+            <span id="holidayCheckLabel">휴일 출근 체크 (기본 8시간 적용)</span>
+          </label>
+          <div style="margin-top:10px;">
+            <label class="label" for="inpHolidayHours">근무 시간 조정 (반일·연장 시 변경)</label>
+            <select id="inpHolidayHours" class="select"></select>
+            <div id="holidayCustomWrap" class="hidden" style="margin-top:8px;">
+              <input id="inpHolidayCustom" type="number" class="input" min="0.5" max="24" step="0.5" placeholder="직접 입력 (시간)">
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="inpMemo">메모 (선택)</label>
+          <input id="inpMemo" type="text" class="input" maxlength="60" placeholder="예: 설비 점검, 안전 교육, 휴전 지원">
+        </div>
+
+        <div id="livePreview" class="preview-box">
+          <span style="font-weight:700;font-size:0.9em;">예상 금액 (세전)</span>
+          <span id="previewAmount" class="preview-amount">₩0</span>
+          <div id="previewFormula" class="preview-formula">계산식</div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btnCancelEdit" type="button" class="btn btn-secondary hidden">수정 취소</button>
+          <button id="btnSaveEntry" type="submit" class="btn btn-primary">기록 저장</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <h3 class="card-title" style="margin:0;">최근 입력 기록</h3>
+        <button id="btnGoData" type="button" class="btn btn-secondary btn-sm">달력 전체 보기</button>
+      </div>
+      <div id="recentList" class="entry-list"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: 기록 데이터 (월별) ================= -->
+  <section id="tabData" class="hidden">
+    <div class="card" style="padding:12px 14px;">
+      <div class="period-nav">
+        <button id="btnPrevMonth" type="button" class="period-btn" aria-label="이전 달">◀</button>
+        <div class="period-center">
+          <div id="periodTitle" class="period-title"></div>
+          <div id="periodSub" class="period-sub"></div>
+        </div>
+        <button id="btnNextMonth" type="button" class="period-btn" aria-label="다음 달">▶</button>
+      </div>
+    </div>
+
+    <div class="total-hero">
+      <div class="hero-label">이 기간 총 예상 금액 (세전)</div>
+      <div id="sumTotalAmount" class="hero-amount">₩0</div>
+      <div class="hero-meta">
+        <span>총 시간 <strong id="sumTotalHours">0.0h</strong></span>
+        <span>휴일 출근 <strong id="sumHolidayDays">0일</strong></span>
+        <span>기록 건수 <strong id="sumTotalCount">0건</strong></span>
+      </div>
+    </div>
+
+    <div class="sub-kpi-grid">
+      <div class="sub-kpi ot">
+        <div class="sub-kpi-name">잔업</div>
+        <div id="sumOtHrs" class="sub-kpi-hrs">0.0h</div>
+        <div id="sumOtAmt" class="sub-kpi-amt">₩0</div>
+      </div>
+      <div class="sub-kpi edu">
+        <div class="sub-kpi-name">교육</div>
+        <div id="sumEduHrs" class="sub-kpi-hrs">0.0h</div>
+        <div id="sumEduAmt" class="sub-kpi-amt">₩0</div>
+      </div>
+      <div class="sub-kpi hol">
+        <div class="sub-kpi-name">휴일 출근</div>
+        <div id="sumHolHrs" class="sub-kpi-hrs">0일 · 0h</div>
+        <div id="sumHolAmt" class="sub-kpi-amt">₩0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        <h2 class="card-title" style="margin:0;">달력</h2>
+        <div class="cal-legend">
+          <span><i class="cal-dot" style="background:var(--ot-bar);"></i>잔업</span>
+          <span><i class="cal-dot" style="background:var(--edu-bar);"></i>교육</span>
+          <span><i class="cal-dot" style="background:var(--hol-bar);"></i>휴일</span>
+        </div>
+      </div>
+      <div id="calendarGrid" class="cal-grid"></div>
+    </div>
+
+    <div class="card" id="selectedDayCard">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <h3 class="card-title" id="selectedDayTitle" style="margin:0;">선택한 날짜</h3>
+        <button id="btnAddForDay" type="button" class="btn btn-primary btn-sm" style="flex:0 0 auto;">+ 이 날짜에 추가</button>
+      </div>
+      <div id="selectedDayList" class="entry-list"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <h3 class="card-title" style="margin:0;">기간 전체 내역</h3>
+        <button id="btnExportCsvData" type="button" class="btn btn-secondary btn-sm">CSV 내보내기</button>
+      </div>
+      <div class="quick-chip-row" id="filterChips" style="margin-top:0;margin-bottom:12px;">
+        <button type="button" class="chip active" data-filter="ALL">전체</button>
+        <button type="button" class="chip" data-filter="잔업">잔업</button>
+        <button type="button" class="chip" data-filter="교육">교육</button>
+        <button type="button" class="chip" data-filter="휴일 출근">휴일 출근</button>
+      </div>
+      <div id="periodList" class="entry-list"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3: 설정 ================= -->
+  <section id="tabSettings" class="hidden">
+    <form id="settingsForm" novalidate>
+      <div class="card">
+        <h2 class="card-title">월급 산정일 · 기본 시급</h2>
+        <p class="card-sub">산정 시작일에 맞춰 기록 데이터 탭의 달력이 자동으로 묶여요.</p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="label" for="setStartDay">월급 산정 시작일</label>
+            <select id="setStartDay" class="select"></select>
+            <div id="setPeriodPreview" class="hint"></div>
+          </div>
+          <div class="field">
+            <label class="label" for="setBaseWage">기본 시급 (원/시간)</label>
+            <input id="setBaseWage" type="number" class="input" min="0" step="10">
+            <div class="hint">통상시급 등 본인 기준 입력 (기기 내 저장)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">분류별 금액 · 배수 설정</h2>
+        <p class="card-sub">각 분류마다 배수(시급 기준) 또는 고정 금액을 선택할 수 있어요.</p>
+
+        <!-- 잔업 설정 -->
+        <div class="rule-card ot">
+          <div class="rule-head">
+            <span class="rule-name">잔업</span>
+            <span id="prevRuleOt" class="rule-preview">₩22,500/h</span>
+          </div>
+          <div class="field">
+            <label class="label" for="otMode">계산 방식</label>
+            <select id="otMode" class="select">
+              <option value="multiplier">시급 × 배수</option>
+              <option value="fixed_hourly">시간당 고정 금액</option>
+            </select>
+          </div>
+          <div id="otMultWrap" class="field">
+            <label class="label" for="otMult">잔업 배수</label>
+            <input id="otMult" type="number" class="input" min="0" step="0.05">
+          </div>
+          <div id="otFixedWrap" class="field hidden">
+            <label class="label" for="otFixedHourly">시간당 고정 금액 (원)</label>
+            <input id="otFixedHourly" type="number" class="input" min="0" step="100">
+          </div>
+        </div>
+
+        <!-- 교육 설정 -->
+        <div class="rule-card edu">
+          <div class="rule-head">
+            <span class="rule-name">교육</span>
+            <span id="prevRuleEdu" class="rule-preview">₩15,000/h</span>
+          </div>
+          <div class="field">
+            <label class="label" for="eduMode">계산 방식</label>
+            <select id="eduMode" class="select">
+              <option value="multiplier">시급 × 배수</option>
+              <option value="fixed_hourly">시간당 고정 금액</option>
+              <option value="fixed_per_entry">회당 고정 금액</option>
+            </select>
+          </div>
+          <div id="eduMultWrap" class="field">
+            <label class="label" for="eduMult">교육 배수</label>
+            <input id="eduMult" type="number" class="input" min="0" step="0.05">
+          </div>
+          <div id="eduFixedHourlyWrap" class="field hidden">
+            <label class="label" for="eduFixedHourly">시간당 고정 금액 (원)</label>
+            <input id="eduFixedHourly" type="number" class="input" min="0" step="100">
+          </div>
+          <div id="eduFixedEntryWrap" class="field hidden">
+            <label class="label" for="eduFixedEntry">1회당 고정 금액 (원)</label>
+            <input id="eduFixedEntry" type="number" class="input" min="0" step="100">
+          </div>
+        </div>
+
+        <!-- 휴일 출근 설정 -->
+        <div class="rule-card hol">
+          <div class="rule-head">
+            <span class="rule-name">휴일 출근</span>
+            <span id="prevRuleHol" class="rule-preview">기본 8h: ₩180,000</span>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="label" for="holMode">계산 방식</label>
+              <select id="holMode" class="select">
+                <option value="multiplier">시급 × 배수</option>
+                <option value="fixed_daily">1일 고정 금액</option>
+                <option value="fixed_hourly">시간당 고정 금액</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="holDefaultHours">체크 시 기본 시간</label>
+              <input id="holDefaultHours" type="number" class="input" min="1" max="24" step="0.5">
+            </div>
+          </div>
+          <div id="holMultWrap" class="grid-2">
+            <div class="field">
+              <label class="label" for="holMult">8시간 이하 배수</label>
+              <input id="holMult" type="number" class="input" min="0" step="0.05">
+            </div>
+            <div class="field">
+              <label class="label" for="holOver8Mult">8시간 초과 배수</label>
+              <input id="holOver8Mult" type="number" class="input" min="0" step="0.05">
+            </div>
+          </div>
+          <div id="holFixedDailyWrap" class="field hidden">
+            <label class="label" for="holFixedDaily">1일 고정 금액 (원)</label>
+            <input id="holFixedDaily" type="number" class="input" min="0" step="1000">
+          </div>
+          <div id="holFixedHourlyWrap" class="field hidden">
+            <label class="label" for="holFixedHourly">시간당 고정 금액 (원)</label>
+            <input id="holFixedHourly" type="number" class="input" min="0" step="100">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">설정 저장</button>
+      </div>
+    </form>
+
+    <div class="card">
+      <h2 class="card-title">화면 설정</h2>
+      <p class="card-sub">글자와 버튼 크기를 키우고 이 기기에 기억해요.</p>
+      <label class="toggle-row">
+        <div>
+          <div class="toggle-title">큰 글씨 모드</div>
+          <div class="toggle-desc">본문 글자와 터치 버튼을 더 크게 표시해요.</div>
+        </div>
+        <input id="setLargeText" type="checkbox">
+      </label>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">데이터 백업 · 관리</h2>
+      <p class="card-sub">휴대폰 변경이나 브라우저 초기화에 대비해 월급날마다 JSON 백업을 저장해 두세요.</p>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button id="btnBackupJson" type="button" class="btn btn-secondary btn-block">JSON 백업</button>
+        <button id="btnRestoreJson" type="button" class="btn btn-secondary btn-block">JSON 복원</button>
+      </div>
+      <input id="restoreFileInput" type="file" accept=".json,application/json" class="hidden">
+      <button id="btnExportCsvSettings" type="button" class="btn btn-secondary btn-block" style="margin-bottom:10px;">전체 기록 CSV 내보내기</button>
+      <button id="btnClearAll" type="button" class="btn btn-danger btn-block">전체 기록 삭제</button>
+    </div>
+
+    <p class="settings-footnote">
+      ※ 표시 금액은 세전 예상 참고용이며 모든 데이터는 이 기기에만 저장돼요. 실제 급여는 명세서와 취업규칙을 확인하세요.
+    </p>
+  </section>
+</main>
+
+<!-- Bottom 3-Tab Navigation -->
+<nav class="tabbar" aria-label="하단 메뉴">
+  <div class="tabbar-inner">
+    <button type="button" class="tab-btn active" data-tab="input">
+      <span class="ico">✎</span>
+      <span>입력</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="data">
+      <span class="ico">▦</span>
+      <span>기록 데이터</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="settings">
+      <span class="ico">⚙</span>
+      <span>설정</span>
+    </button>
+  </div>
+</nav>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'overtime_record_app_v1';
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function formatYMD(y, m, d) {
+    return y + '-' + pad2(m) + '-' + pad2(d);
+  }
+
+  function parseYMD(str) {
+    const p = String(str || '').split('-').map(Number);
+    return { y: p[0], m: p[1], d: p[2] };
+  }
+
+  function dateToLocal(str) {
+    const p = parseYMD(str);
+    return new Date(p.y, p.m - 1, p.d);
+  }
+
+  function localDateToStr(dt) {
+    return formatYMD(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+  }
+
+  function getTodayStr() {
+    return localDateToStr(new Date());
+  }
+
+  function addDaysStr(str, delta) {
+    const dt = dateToLocal(str);
+    dt.setDate(dt.getDate() + delta);
+    return localDateToStr(dt);
+  }
+
+  function lastDayOfMonth(year, month) {
+    return new Date(year, month, 0).getDate();
+  }
+
+  /**
+   * 월급 산정 시작일 기준 [start, end] 기간 계산 (순수 정수 날짜, UTC 시차 오류 없음).
+   * - startDay === 1: 당월 1일 ~ 당월 말일
+   * - startDay > 1 (예: 21): 전월 21일 ~ 당월 20일 (label: year년 month월분)
+   */
+  function getPayPeriod(year, month, startDay) {
+    const sDay = Math.max(1, Math.min(28, Math.floor(Number(startDay) || 1)));
+    if (sDay === 1) {
+      return {
+        year: year,
+        month: month,
+        start: formatYMD(year, month, 1),
+        end: formatYMD(year, month, lastDayOfMonth(year, month))
+      };
+    }
+    const prevY = month === 1 ? year - 1 : year;
+    const prevM = month === 1 ? 12 : month - 1;
+    return {
+      year: year,
+      month: month,
+      start: formatYMD(prevY, prevM, sDay),
+      end: formatYMD(year, month, sDay - 1)
+    };
+  }
+
+  /**
+   * 특정 날짜가 속하는 월급 귀속 월({ year, month }) 계산.
+   */
+  function getSalaryMonthForDate(dateStr, startDay) {
+    const p = parseYMD(dateStr);
+    const sDay = Math.max(1, Math.min(28, Math.floor(Number(startDay) || 1)));
+    if (sDay === 1 || p.d < sDay) {
+      return { year: p.y, month: p.m };
+    }
+    return p.m === 12 ? { year: p.y + 1, month: 1 } : { year: p.y, month: p.m + 1 };
+  }
+
+  function won(n) {
+    return '₩' + Math.round(Number(n) || 0).toLocaleString('ko-KR');
+  }
+
+  function fmtNum(n) {
+    return Math.round(Number(n) || 0).toLocaleString('ko-KR');
+  }
+
+  function fmtHrs(h) {
+    const val = Number(h) || 0;
+    return Number.isInteger(val) ? val + 'h' : val.toFixed(1) + 'h';
+  }
+
+  function fmtHrsShort(h) {
+    const val = Number(h) || 0;
+    return Number.isInteger(val) ? String(val) : val.toFixed(1);
+  }
+
+  function dowLabel(dateStr) {
+    const days = ['일', '월', '화', '수', '목', '금', '토'];
+    return days[dateToLocal(dateStr).getDay()];
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /**
+   * 분류별 설정 규칙에 따른 예상 금액(세전) 및 계산식 문자열 반환.
+   */
+  function calculateAmount(entry, settings) {
+    const base = Number(settings.baseWage) || 0;
+    const h = Math.max(0, Number(entry.hours) || 0);
+    const cat = entry.category;
+    const rule = settings.rules && settings.rules[cat];
+    if (!rule) return { amount: 0, formula: '설정 없음' };
+
+    if (cat === '잔업') {
+      if (rule.mode === 'fixed_hourly') {
+        const rate = Number(rule.fixedHourly) || 0;
+        return {
+          amount: Math.round(rate * h),
+          formula: `고정 ${fmtNum(rate)}원 × ${fmtHrs(h)}`
+        };
+      }
+      const mult = Number(rule.multiplier) || 0;
+      return {
+        amount: Math.round(base * h * mult),
+        formula: `시급 ${fmtNum(base)}원 × ${fmtHrs(h)} × ${mult}배`
+      };
+    }
+
+    if (cat === '교육') {
+      if (rule.mode === 'fixed_per_entry') {
+        const amt = Number(rule.fixedPerEntry) || 0;
+        return {
+          amount: Math.round(amt),
+          formula: `교육 1회 고정 ${fmtNum(amt)}원`
+        };
+      }
+      if (rule.mode === 'fixed_hourly') {
+        const rate = Number(rule.fixedHourly) || 0;
+        return {
+          amount: Math.round(rate * h),
+          formula: `고정 ${fmtNum(rate)}원 × ${fmtHrs(h)}`
+        };
+      }
+      const mult = Number(rule.multiplier) || 0;
+      return {
+        amount: Math.round(base * h * mult),
+        formula: `시급 ${fmtNum(base)}원 × ${fmtHrs(h)} × ${mult}배`
+      };
+    }
+
+    if (cat === '휴일 출근') {
+      if (rule.mode === 'fixed_daily') {
+        const amt = Number(rule.fixedDaily) || 0;
+        return {
+          amount: Math.round(amt),
+          formula: `휴일 1일 고정 ${fmtNum(amt)}원 (${fmtHrs(h)})`
+        };
+      }
+      if (rule.mode === 'fixed_hourly') {
+        const rate = Number(rule.fixedHourly) || 0;
+        return {
+          amount: Math.round(rate * h),
+          formula: `고정 ${fmtNum(rate)}원 × ${fmtHrs(h)}`
+        };
+      }
+      const mult = Number(rule.multiplier) || 0;
+      const over8 = Number(rule.over8Multiplier) || 0;
+      const baseH = Math.min(h, 8);
+      const extH = Math.max(0, h - 8);
+      const total = Math.round(base * baseH * mult + base * extH * over8);
+      const formula = extH > 0
+        ? `(${fmtHrs(baseH)}×${mult}배 + 초과 ${fmtHrs(extH)}×${over8}배) × ${fmtNum(base)}원`
+        : `시급 ${fmtNum(base)}원 × ${fmtHrs(baseH)} × ${mult}배`;
+      return { amount: total, formula: formula };
+    }
+
+    return { amount: 0, formula: '' };
+  }
+
+  function defaultSettings() {
+    return {
+      salaryStartDay: 1,
+      baseWage: 15000,
+      largeText: false,
+      rules: {
+        '잔업': { mode: 'multiplier', multiplier: 1.5, fixedHourly: 22500 },
+        '교육': { mode: 'multiplier', multiplier: 1.0, fixedHourly: 15000, fixedPerEntry: 30000 },
+        '휴일 출근': { mode: 'multiplier', defaultHours: 8, multiplier: 1.5, over8Multiplier: 2.0, fixedDaily: 180000, fixedHourly: 22500 }
+      }
+    };
+  }
+
+  function mergeSettings(raw) {
+    const def = defaultSettings();
+    const s = raw && typeof raw === 'object' ? raw : {};
+    const rules = s.rules && typeof s.rules === 'object' ? s.rules : {};
+    return {
+      salaryStartDay: Math.max(1, Math.min(28, Math.floor(Number(s.salaryStartDay) || def.salaryStartDay))),
+      baseWage: Number.isFinite(Number(s.baseWage)) ? Math.max(0, Number(s.baseWage)) : def.baseWage,
+      largeText: Boolean(s.largeText),
+      rules: {
+        '잔업': Object.assign({}, def.rules['잔업'], rules['잔업'] || {}),
+        '교육': Object.assign({}, def.rules['교육'], rules['교육'] || {}),
+        '휴일 출근': Object.assign({}, def.rules['휴일 출근'], rules['휴일 출근'] || {})
+      }
+    };
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { settings: defaultSettings(), entries: [] };
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') {
+        return { settings: defaultSettings(), entries: [] };
+      }
+      return {
+        settings: mergeSettings(parsed.settings),
+        entries: Array.isArray(parsed.entries) ? parsed.entries : []
+      };
+    } catch (e) {
+      return { settings: defaultSettings(), entries: [] };
+    }
+  }
+
+  function saveData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {
+      // ignore storage errors
+    }
+  }
+
+  let data = loadData();
+  let activeTab = 'input';
+  let editingId = null;
+  let dataFilter = 'ALL';
+  let currentPeriodYM = getSalaryMonthForDate(getTodayStr(), data.settings.salaryStartDay);
+  let selectedDate = getTodayStr();
+  let toastTimer = null;
+
+  const catClass = { '잔업': 'ot', '교육': 'edu', '휴일 출근': 'hol' };
+  const catShort = { '잔업': '잔', '교육': '교', '휴일 출근': '휴' };
+
+  const el = {
+    tabInput: document.getElementById('tabInput'),
+    tabData: document.getElementById('tabData'),
+    tabSettings: document.getElementById('tabSettings'),
+    tabBtns: Array.from(document.querySelectorAll('.tab-btn')),
+    formTitle: document.getElementById('formTitle'),
+    entryForm: document.getElementById('entryForm'),
+    inpDate: document.getElementById('inpDate'),
+    btnDateToday: document.getElementById('btnDateToday'),
+    btnDateYesterday: document.getElementById('btnDateYesterday'),
+    inpCategory: document.getElementById('inpCategory'),
+    standardHoursWrap: document.getElementById('standardHoursWrap'),
+    inpHoursSelect: document.getElementById('inpHoursSelect'),
+    customHoursWrap: document.getElementById('customHoursWrap'),
+    inpHoursCustom: document.getElementById('inpHoursCustom'),
+    quickHourChips: document.getElementById('quickHourChips'),
+    holidayWrap: document.getElementById('holidayWrap'),
+    inpHolidayCheck: document.getElementById('inpHolidayCheck'),
+    holidayCheckLabel: document.getElementById('holidayCheckLabel'),
+    inpHolidayHours: document.getElementById('inpHolidayHours'),
+    holidayCustomWrap: document.getElementById('holidayCustomWrap'),
+    inpHolidayCustom: document.getElementById('inpHolidayCustom'),
+    inpMemo: document.getElementById('inpMemo'),
+    livePreview: document.getElementById('livePreview'),
+    previewAmount: document.getElementById('previewAmount'),
+    previewFormula: document.getElementById('previewFormula'),
+    btnCancelEdit: document.getElementById('btnCancelEdit'),
+    btnSaveEntry: document.getElementById('btnSaveEntry'),
+    recentList: document.getElementById('recentList'),
+    btnGoData: document.getElementById('btnGoData'),
+
+    btnPrevMonth: document.getElementById('btnPrevMonth'),
+    btnNextMonth: document.getElementById('btnNextMonth'),
+    periodTitle: document.getElementById('periodTitle'),
+    periodSub: document.getElementById('periodSub'),
+    sumTotalAmount: document.getElementById('sumTotalAmount'),
+    sumTotalHours: document.getElementById('sumTotalHours'),
+    sumHolidayDays: document.getElementById('sumHolidayDays'),
+    sumTotalCount: document.getElementById('sumTotalCount'),
+    sumOtHrs: document.getElementById('sumOtHrs'),
+    sumOtAmt: document.getElementById('sumOtAmt'),
+    sumEduHrs: document.getElementById('sumEduHrs'),
+    sumEduAmt: document.getElementById('sumEduAmt'),
+    sumHolHrs: document.getElementById('sumHolHrs'),
+    sumHolAmt: document.getElementById('sumHolAmt'),
+    calendarGrid: document.getElementById('calendarGrid'),
+    selectedDayTitle: document.getElementById('selectedDayTitle'),
+    btnAddForDay: document.getElementById('btnAddForDay'),
+    selectedDayList: document.getElementById('selectedDayList'),
+    filterChips: document.getElementById('filterChips'),
+    periodList: document.getElementById('periodList'),
+    btnExportCsvData: document.getElementById('btnExportCsvData'),
+
+    settingsForm: document.getElementById('settingsForm'),
+    setStartDay: document.getElementById('setStartDay'),
+    setPeriodPreview: document.getElementById('setPeriodPreview'),
+    setBaseWage: document.getElementById('setBaseWage'),
+    otMode: document.getElementById('otMode'),
+    otMultWrap: document.getElementById('otMultWrap'),
+    otFixedWrap: document.getElementById('otFixedWrap'),
+    otMult: document.getElementById('otMult'),
+    otFixedHourly: document.getElementById('otFixedHourly'),
+    prevRuleOt: document.getElementById('prevRuleOt'),
+    eduMode: document.getElementById('eduMode'),
+    eduMultWrap: document.getElementById('eduMultWrap'),
+    eduFixedHourlyWrap: document.getElementById('eduFixedHourlyWrap'),
+    eduFixedEntryWrap: document.getElementById('eduFixedEntryWrap'),
+    eduMult: document.getElementById('eduMult'),
+    eduFixedHourly: document.getElementById('eduFixedHourly'),
+    eduFixedEntry: document.getElementById('eduFixedEntry'),
+    prevRuleEdu: document.getElementById('prevRuleEdu'),
+    holMode: document.getElementById('holMode'),
+    holDefaultHours: document.getElementById('holDefaultHours'),
+    holMultWrap: document.getElementById('holMultWrap'),
+    holFixedDailyWrap: document.getElementById('holFixedDailyWrap'),
+    holFixedHourlyWrap: document.getElementById('holFixedHourlyWrap'),
+    holMult: document.getElementById('holMult'),
+    holOver8Mult: document.getElementById('holOver8Mult'),
+    holFixedDaily: document.getElementById('holFixedDaily'),
+    holFixedHourly: document.getElementById('holFixedHourly'),
+    prevRuleHol: document.getElementById('prevRuleHol'),
+    setLargeText: document.getElementById('setLargeText'),
+
+    btnBackupJson: document.getElementById('btnBackupJson'),
+    btnRestoreJson: document.getElementById('btnRestoreJson'),
+    restoreFileInput: document.getElementById('restoreFileInput'),
+    btnExportCsvSettings: document.getElementById('btnExportCsvSettings'),
+    btnClearAll: document.getElementById('btnClearAll'),
+
+    toast: document.getElementById('toast')
+  };
+
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2400);
+  }
+
+  function applyLargeText(on) {
+    document.body.classList.toggle('large-text', Boolean(on));
+    el.setLargeText.checked = Boolean(on);
+  }
+
+  function populateDropdowns() {
+    let opts = '';
+    for (let h = 0.5; h <= 12; h += 0.5) {
+      const label = Number.isInteger(h) ? `${h}시간` : `${h.toFixed(1)}시간`;
+      opts += `<option value="${h}"${h === 2 ? ' selected' : ''}>${label}</option>`;
+    }
+    opts += '<option value="custom">직접 입력</option>';
+    el.inpHoursSelect.innerHTML = opts;
+
+    const holOpts = [
+      { v: '4', l: '4시간 (반일)' },
+      { v: '6', l: '6시간' },
+      { v: '8', l: '8시간 (기본)' },
+      { v: '9', l: '9시간' },
+      { v: '10', l: '10시간' },
+      { v: '11', l: '11시간' },
+      { v: '12', l: '12시간' },
+      { v: 'custom', l: '직접 입력' }
+    ];
+    el.inpHolidayHours.innerHTML = holOpts.map(o => `<option value="${o.v}">${o.l}</option>`).join('');
+
+    let sdOpts = '';
+    for (let d = 1; d <= 28; d++) {
+      sdOpts += `<option value="${d}">매월 ${d}일</option>`;
+    }
+    el.setStartDay.innerHTML = sdOpts;
+    el.inpDate.value = getTodayStr();
+  }
+
+  function getSelectedHoursFromForm() {
+    const cat = el.inpCategory.value;
+    if (cat === '휴일 출근') {
+      if (!el.inpHolidayCheck.checked) return 0;
+      if (el.inpHolidayHours.value === 'custom') {
+        return Number(el.inpHolidayCustom.value) || 0;
+      }
+      return Number(el.inpHolidayHours.value) || 0;
+    }
+    if (el.inpHoursSelect.value === 'custom') {
+      return Number(el.inpHoursCustom.value) || 0;
+    }
+    return Number(el.inpHoursSelect.value) || 0;
+  }
+
+  function syncInputVisibility() {
+    const cat = el.inpCategory.value;
+    const isHol = cat === '휴일 출근';
+    el.standardHoursWrap.classList.toggle('hidden', isHol);
+    el.holidayWrap.classList.toggle('hidden', !isHol);
+
+    const defH = data.settings.rules['휴일 출근'].defaultHours || 8;
+    el.holidayCheckLabel.textContent = `휴일 출근 체크 (기본 ${fmtHrs(defH)} 적용)`;
+
+    el.customHoursWrap.classList.toggle('hidden', isHol || el.inpHoursSelect.value !== 'custom');
+    el.holidayCustomWrap.classList.toggle('hidden', !isHol || el.inpHolidayHours.value !== 'custom');
+
+    el.livePreview.className = 'preview-box' + (cat === '휴일 출근' ? ' hol' : cat === '교육' ? ' edu' : '');
+    updateEntryPreview();
+  }
+
+  function updateEntryPreview() {
+    const cat = el.inpCategory.value;
+    const hours = getSelectedHoursFromForm();
+    if (cat === '휴일 출근' && !el.inpHolidayCheck.checked) {
+      el.previewAmount.textContent = '₩0';
+      el.previewFormula.textContent = '휴일 출근 체크박스를 선택해 주세요.';
+      el.btnSaveEntry.disabled = true;
+      return;
+    }
+    if (hours <= 0 || hours > 24) {
+      el.previewAmount.textContent = '₩0';
+      el.previewFormula.textContent = '0.1 ~ 24시간 범위로 입력해 주세요.';
+      el.btnSaveEntry.disabled = true;
+      return;
+    }
+    const res = calculateAmount({ category: cat, hours: hours }, data.settings);
+    el.previewAmount.textContent = won(res.amount);
+    el.previewFormula.textContent = res.formula;
+    el.btnSaveEntry.disabled = false;
+
+    const selVal = el.inpHoursSelect.value;
+    Array.from(el.quickHourChips.querySelectorAll('button')).forEach(btn => {
+      btn.classList.toggle('active', cat !== '휴일 출근' && selVal === btn.dataset.qh);
+    });
+  }
+
+  function resetFormToNew(dateStr) {
+    editingId = null;
+    el.formTitle.textContent = '간편 기록 입력';
+    el.btnSaveEntry.textContent = '기록 저장';
+    el.btnCancelEdit.classList.add('hidden');
+    el.inpDate.value = dateStr || getTodayStr();
+    el.inpMemo.value = '';
+    const defH = data.settings.rules['휴일 출근'].defaultHours || 8;
+    const hasOpt = Array.from(el.inpHolidayHours.options).some(o => o.value !== 'custom' && Number(o.value) === defH);
+    if (hasOpt) {
+      el.inpHolidayHours.value = String(defH);
+    } else {
+      el.inpHolidayHours.value = 'custom';
+      el.inpHolidayCustom.value = String(defH);
+    }
+    el.inpHolidayCheck.checked = true;
+    syncInputVisibility();
+  }
+
+  function startEditEntry(id) {
+    const entry = data.entries.find(e => e.id === id);
+    if (!entry) return;
+    editingId = entry.id;
+    el.formTitle.textContent = '기록 수정';
+    el.btnSaveEntry.textContent = '수정 완료';
+    el.btnCancelEdit.classList.remove('hidden');
+    el.inpDate.value = entry.date;
+    el.inpCategory.value = entry.category;
+    el.inpMemo.value = entry.memo || '';
+
+    if (entry.category === '휴일 출근') {
+      el.inpHolidayCheck.checked = true;
+      const hasOpt = Array.from(el.inpHolidayHours.options).some(o => o.value !== 'custom' && Number(o.value) === entry.hours);
+      if (hasOpt) {
+        el.inpHolidayHours.value = String(entry.hours);
+      } else {
+        el.inpHolidayHours.value = 'custom';
+        el.inpHolidayCustom.value = String(entry.hours);
+      }
+    } else {
+      const hasOpt = Array.from(el.inpHoursSelect.options).some(o => o.value !== 'custom' && Number(o.value) === entry.hours);
+      if (hasOpt) {
+        el.inpHoursSelect.value = String(entry.hours);
+      } else {
+        el.inpHoursSelect.value = 'custom';
+        el.inpHoursCustom.value = String(entry.hours);
+      }
+    }
+    switchTab('input');
+    syncInputVisibility();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderEntryRow(e) {
+    const cls = catClass[e.category] || 'ot';
+    const calc = calculateAmount(e, data.settings);
+    return `
+      <div class="entry-item">
+        <div class="entry-main">
+          <div class="entry-top">
+            <span class="badge b-${cls}">${escapeHtml(e.category)}</span>
+            <span>${escapeHtml(e.date)} (${dowLabel(e.date)})</span>
+            <span>${fmtHrs(e.hours)}</span>
+          </div>
+          <div class="entry-memo">${escapeHtml(e.memo || calc.formula)}</div>
+        </div>
+        <div class="entry-right">
+          <div class="entry-amt">${won(calc.amount)}</div>
+          <div class="entry-actions">
+            <button type="button" class="btn btn-secondary btn-sm" data-act="edit" data-id="${e.id}">수정</button>
+            <button type="button" class="btn btn-danger btn-sm" data-act="del" data-id="${e.id}">삭제</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderInputTab() {
+    const recent = data.entries.slice()
+      .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
+      .slice(0, 4);
+    el.recentList.innerHTML = recent.length
+      ? recent.map(renderEntryRow).join('')
+      : '<div class="empty">아직 기록이 없어요. 위에서 첫 기록을 저장해 보세요.</div>';
+    syncInputVisibility();
+  }
+
+  function renderDataTab() {
+    const todayStr = getTodayStr();
+    const startDay = data.settings.salaryStartDay;
+    const period = getPayPeriod(currentPeriodYM.year, currentPeriodYM.month, startDay);
+    el.periodTitle.textContent = `${period.year}년 ${period.month}월분`;
+    el.periodSub.textContent = `${period.start.replace(/-/g, '.')} ~ ${period.end.replace(/-/g, '.')}`;
+
+    const pEntries = data.entries.filter(e => e.date >= period.start && e.date <= period.end);
+
+    let totalAmt = 0, totalHrs = 0;
+    let otHrs = 0, otAmt = 0;
+    let eduHrs = 0, eduAmt = 0;
+    let holHrs = 0, holAmt = 0;
+    const holDaySet = new Set();
+    const byDate = {};
+
+    pEntries.forEach(e => {
+      const amt = calculateAmount(e, data.settings).amount;
+      totalAmt += amt;
+      totalHrs += e.hours;
+      if (e.category === '잔업') { otHrs += e.hours; otAmt += amt; }
+      else if (e.category === '교육') { eduHrs += e.hours; eduAmt += amt; }
+      else if (e.category === '휴일 출근') { holHrs += e.hours; holAmt += amt; holDaySet.add(e.date); }
+
+      if (!byDate[e.date]) byDate[e.date] = { '잔업': 0, '교육': 0, '휴일 출근': 0 };
+      byDate[e.date][e.category] = (byDate[e.date][e.category] || 0) + e.hours;
+    });
+
+    el.sumTotalAmount.textContent = won(totalAmt);
+    el.sumTotalHours.textContent = fmtHrs(totalHrs);
+    el.sumHolidayDays.textContent = `${holDaySet.size}일`;
+    el.sumTotalCount.textContent = `${pEntries.length}건`;
+
+    el.sumOtHrs.textContent = fmtHrs(otHrs);
+    el.sumOtAmt.textContent = won(otAmt);
+    el.sumEduHrs.textContent = fmtHrs(eduHrs);
+    el.sumEduAmt.textContent = won(eduAmt);
+    el.sumHolHrs.textContent = `${holDaySet.size}일 · ${fmtHrs(holHrs)}`;
+    el.sumHolAmt.textContent = won(holAmt);
+
+    if (selectedDate < period.start || selectedDate > period.end) {
+      selectedDate = (todayStr >= period.start && todayStr <= period.end) ? todayStr : period.start;
+    }
+
+    const pStartDt = dateToLocal(period.start);
+    const pEndDt = dateToLocal(period.end);
+    const gridStart = new Date(pStartDt.getFullYear(), pStartDt.getMonth(), pStartDt.getDate() - pStartDt.getDay());
+    const gridEnd = new Date(pEndDt.getFullYear(), pEndDt.getMonth(), pEndDt.getDate() + (6 - pEndDt.getDay()));
+
+    const dows = ['일', '월', '화', '수', '목', '금', '토'];
+    let calHtml = dows.map((d, i) => `<div class="cal-dow${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${d}</div>`).join('');
+
+    for (let dt = new Date(gridStart); dt <= gridEnd; dt.setDate(dt.getDate() + 1)) {
+      const ds = localDateToStr(dt);
+      const inPeriod = ds >= period.start && ds <= period.end;
+      const dow = dt.getDay();
+      const dayNum = dt.getDate();
+      const showMonth = inPeriod && (ds === period.start || dayNum === 1);
+      const dayLabel = showMonth ? `${dt.getMonth() + 1}/${dayNum}` : String(dayNum);
+
+      const classes = ['cal-cell'];
+      if (!inPeriod) classes.push('out');
+      if (dow === 0) classes.push('sun');
+      if (dow === 6) classes.push('sat');
+      if (ds === todayStr) classes.push('today');
+      if (ds === selectedDate && inPeriod) classes.push('selected');
+
+      let pillsHtml = '';
+      if (inPeriod && byDate[ds]) {
+        ['잔업', '교육', '휴일 출근'].forEach(cat => {
+          const hrs = byDate[ds][cat];
+          if (hrs > 0) {
+            pillsHtml += `<span class="cal-pill ${catClass[cat]}">${catShort[cat]} ${fmtHrsShort(hrs)}</span>`;
+          }
+        });
+      }
+
+      calHtml += `
+        <button type="button" class="${classes.join(' ')}" ${inPeriod ? `data-date="${ds}"` : 'disabled'}>
+          <div class="cal-day-wrap"><span class="cal-day">${dayLabel}</span></div>
+          ${pillsHtml}
+        </button>
+      `;
+    }
+    el.calendarGrid.innerHTML = calHtml;
+
+    el.selectedDayTitle.textContent = `${selectedDate} (${dowLabel(selectedDate)}) 기록`;
+    const dayEntries = pEntries.filter(e => e.date === selectedDate);
+    el.selectedDayList.innerHTML = dayEntries.length
+      ? dayEntries.map(renderEntryRow).join('')
+      : '<div class="empty">이 날짜에는 기록이 없어요.</div>';
+
+    const filtered = pEntries
+      .filter(e => dataFilter === 'ALL' || e.category === dataFilter)
+      .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+    el.periodList.innerHTML = filtered.length
+      ? filtered.map(renderEntryRow).join('')
+      : '<div class="empty">조건에 맞는 기록이 없어요.</div>';
+  }
+
+  function loadSettingsToForm() {
+    const s = data.settings;
+    el.setStartDay.value = String(s.salaryStartDay);
+    el.setBaseWage.value = String(s.baseWage);
+    el.setLargeText.checked = Boolean(s.largeText);
+
+    const ot = s.rules['잔업'];
+    el.otMode.value = ot.mode;
+    el.otMult.value = String(ot.multiplier);
+    el.otFixedHourly.value = String(ot.fixedHourly);
+
+    const edu = s.rules['교육'];
+    el.eduMode.value = edu.mode;
+    el.eduMult.value = String(edu.multiplier);
+    el.eduFixedHourly.value = String(edu.fixedHourly);
+    el.eduFixedEntry.value = String(edu.fixedPerEntry);
+
+    const hol = s.rules['휴일 출근'];
+    el.holMode.value = hol.mode;
+    el.holDefaultHours.value = String(hol.defaultHours);
+    el.holMult.value = String(hol.multiplier);
+    el.holOver8Mult.value = String(hol.over8Multiplier);
+    el.holFixedDaily.value = String(hol.fixedDaily);
+    el.holFixedHourly.value = String(hol.fixedHourly);
+
+    syncSettingsVisibility();
+  }
+
+  function readSettingsFromForm() {
+    return {
+      salaryStartDay: Math.max(1, Math.min(28, Math.floor(Number(el.setStartDay.value) || 1))),
+      baseWage: Math.max(0, Number(el.setBaseWage.value) || 0),
+      largeText: Boolean(el.setLargeText.checked),
+      rules: {
+        '잔업': {
+          mode: el.otMode.value,
+          multiplier: Math.max(0, Number(el.otMult.value) || 0),
+          fixedHourly: Math.max(0, Number(el.otFixedHourly.value) || 0)
+        },
+        '교육': {
+          mode: el.eduMode.value,
+          multiplier: Math.max(0, Number(el.eduMult.value) || 0),
+          fixedHourly: Math.max(0, Number(el.eduFixedHourly.value) || 0),
+          fixedPerEntry: Math.max(0, Number(el.eduFixedEntry.value) || 0)
+        },
+        '휴일 출근': {
+          mode: el.holMode.value,
+          defaultHours: Math.max(1, Math.min(24, Number(el.holDefaultHours.value) || 8)),
+          multiplier: Math.max(0, Number(el.holMult.value) || 0),
+          over8Multiplier: Math.max(0, Number(el.holOver8Mult.value) || 0),
+          fixedDaily: Math.max(0, Number(el.holFixedDaily.value) || 0),
+          fixedHourly: Math.max(0, Number(el.holFixedHourly.value) || 0)
+        }
+      }
+    };
+  }
+
+  function syncSettingsVisibility() {
+    const tmp = readSettingsFromForm();
+    const sd = tmp.salaryStartDay;
+    const now = new Date();
+    const sampleP = getPayPeriod(now.getFullYear(), now.getMonth() + 1, sd);
+    el.setPeriodPreview.textContent = sd === 1
+      ? `${sampleP.month}월분 기준: ${sampleP.start.slice(5).replace('-', '/')} ~ ${sampleP.end.slice(5).replace('-', '/')}`
+      : `${sampleP.month}월분 기준: ${sampleP.start.slice(5).replace('-', '/')} ~ ${sampleP.end.slice(5).replace('-', '/')}`;
+
+    el.otMultWrap.classList.toggle('hidden', tmp.rules['잔업'].mode !== 'multiplier');
+    el.otFixedWrap.classList.toggle('hidden', tmp.rules['잔업'].mode !== 'fixed_hourly');
+    el.prevRuleOt.textContent = `${won(calculateAmount({ category: '잔업', hours: 1 }, tmp).amount)}/h`;
+
+    el.eduMultWrap.classList.toggle('hidden', tmp.rules['교육'].mode !== 'multiplier');
+    el.eduFixedHourlyWrap.classList.toggle('hidden', tmp.rules['교육'].mode !== 'fixed_hourly');
+    el.eduFixedEntryWrap.classList.toggle('hidden', tmp.rules['교육'].mode !== 'fixed_per_entry');
+    el.prevRuleEdu.textContent = tmp.rules['교육'].mode === 'fixed_per_entry'
+      ? `회당 ${won(tmp.rules['교육'].fixedPerEntry)}`
+      : `${won(calculateAmount({ category: '교육', hours: 1 }, tmp).amount)}/h`;
+
+    el.holMultWrap.classList.toggle('hidden', tmp.rules['휴일 출근'].mode !== 'multiplier');
+    el.holFixedDailyWrap.classList.toggle('hidden', tmp.rules['휴일 출근'].mode !== 'fixed_daily');
+    el.holFixedHourlyWrap.classList.toggle('hidden', tmp.rules['휴일 출근'].mode !== 'fixed_hourly');
+    const dh = tmp.rules['휴일 출근'].defaultHours;
+    el.prevRuleHol.textContent = `기본 ${fmtHrs(dh)}: ${won(calculateAmount({ category: '휴일 출근', hours: dh }, tmp).amount)}`;
+  }
+
+  function switchTab(tab) {
+    activeTab = tab;
+    el.tabInput.classList.toggle('hidden', tab !== 'input');
+    el.tabData.classList.toggle('hidden', tab !== 'data');
+    el.tabSettings.classList.toggle('hidden', tab !== 'settings');
+    el.tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+
+    if (tab === 'input') renderInputTab();
+    else if (tab === 'data') renderDataTab();
+    else if (tab === 'settings') loadSettingsToForm();
+  }
+
+  function csvCell(v) {
+    return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  }
+
+  function exportCsv(entries, filename) {
+    const headers = ['날짜', '요일', '분류', '시간(h)', '예상금액(원)', '계산식', '메모'];
+    const lines = [headers.map(csvCell).join(',')];
+    entries.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(e => {
+      const calc = calculateAmount(e, data.settings);
+      lines.push([
+        e.date,
+        dowLabel(e.date),
+        e.category,
+        e.hours,
+        calc.amount,
+        calc.formula,
+        e.memo || ''
+      ].map(csvCell).join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+    showToast(`${filename} 파일을 내려받았어요.`);
+  }
+
+  function handleListClick(ev) {
+    const btn = ev.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (btn.dataset.act === 'edit') {
+      startEditEntry(id);
+    } else if (btn.dataset.act === 'del') {
+      data.entries = data.entries.filter(e => e.id !== id);
+      if (editingId === id) resetFormToNew(getTodayStr());
+      saveData();
+      if (activeTab === 'input') renderInputTab();
+      if (activeTab === 'data') renderDataTab();
+      showToast('기록을 삭제했어요.');
+    }
+  }
+
+  // Event bindings
+  el.tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+  el.btnDateToday.addEventListener('click', () => { el.inpDate.value = getTodayStr(); });
+  el.btnDateYesterday.addEventListener('click', () => { el.inpDate.value = addDaysStr(getTodayStr(), -1); });
+
+  el.inpCategory.addEventListener('change', () => {
+    if (el.inpCategory.value === '휴일 출근') {
+      el.inpHolidayCheck.checked = true;
+      const defH = data.settings.rules['휴일 출근'].defaultHours || 8;
+      const hasOpt = Array.from(el.inpHolidayHours.options).some(o => o.value !== 'custom' && Number(o.value) === defH);
+      if (hasOpt) el.inpHolidayHours.value = String(defH);
+      else { el.inpHolidayHours.value = 'custom'; el.inpHolidayCustom.value = String(defH); }
+    }
+    syncInputVisibility();
+  });
+
+  el.inpHoursSelect.addEventListener('change', syncInputVisibility);
+  el.inpHoursCustom.addEventListener('input', updateEntryPreview);
+  el.inpHolidayCheck.addEventListener('change', updateEntryPreview);
+  el.inpHolidayHours.addEventListener('change', syncInputVisibility);
+  el.inpHolidayCustom.addEventListener('input', updateEntryPreview);
+
+  el.quickHourChips.addEventListener('click', ev => {
+    const btn = ev.target.closest('button[data-qh]');
+    if (!btn) return;
+    el.inpHoursSelect.value = btn.dataset.qh;
+    syncInputVisibility();
+  });
+
+  el.btnCancelEdit.addEventListener('click', () => {
+    resetFormToNew(getTodayStr());
+    showToast('수정을 취소했어요.');
+  });
+
+  el.entryForm.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const dateVal = el.inpDate.value;
+    const cat = el.inpCategory.value;
+    const hours = getSelectedHoursFromForm();
+    if (!dateVal) { showToast('날짜를 선택해 주세요.'); return; }
+    if (hours <= 0 || hours > 24) { showToast('시간을 확인해 주세요.'); return; }
+
+    const memo = el.inpMemo.value.trim();
+    if (editingId) {
+      const target = data.entries.find(e => e.id === editingId);
+      if (target) {
+        target.date = dateVal;
+        target.category = cat;
+        target.hours = hours;
+        target.memo = memo;
+      }
+      showToast('기록을 수정했어요.');
+    } else {
+      data.entries.push({
+        id: 'r-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        date: dateVal,
+        category: cat,
+        hours: hours,
+        memo: memo
+      });
+      showToast(`${cat} ${fmtHrs(hours)} 기록을 저장했어요.`);
+    }
+    saveData();
+    currentPeriodYM = getSalaryMonthForDate(dateVal, data.settings.salaryStartDay);
+    selectedDate = dateVal;
+    resetFormToNew(dateVal);
+    renderInputTab();
+  });
+
+  el.btnGoData.addEventListener('click', () => switchTab('data'));
+  el.recentList.addEventListener('click', handleListClick);
+  el.selectedDayList.addEventListener('click', handleListClick);
+  el.periodList.addEventListener('click', handleListClick);
+
+  el.btnPrevMonth.addEventListener('click', () => {
+    currentPeriodYM = currentPeriodYM.month === 1
+      ? { year: currentPeriodYM.year - 1, month: 12 }
+      : { year: currentPeriodYM.year, month: currentPeriodYM.month - 1 };
+    renderDataTab();
+  });
+  el.btnNextMonth.addEventListener('click', () => {
+    currentPeriodYM = currentPeriodYM.month === 12
+      ? { year: currentPeriodYM.year + 1, month: 1 }
+      : { year: currentPeriodYM.year, month: currentPeriodYM.month + 1 };
+    renderDataTab();
+  });
+
+  el.calendarGrid.addEventListener('click', ev => {
+    const cell = ev.target.closest('button[data-date]');
+    if (!cell) return;
+    selectedDate = cell.dataset.date;
+    renderDataTab();
+  });
+
+  el.btnAddForDay.addEventListener('click', () => {
+    resetFormToNew(selectedDate);
+    switchTab('input');
+    showToast(`${selectedDate} 날짜로 입력을 준비했어요.`);
+  });
+
+  el.filterChips.addEventListener('click', ev => {
+    const btn = ev.target.closest('button[data-filter]');
+    if (!btn) return;
+    dataFilter = btn.dataset.filter;
+    Array.from(el.filterChips.querySelectorAll('button')).forEach(b =>
+      b.classList.toggle('active', b === btn)
+    );
+    renderDataTab();
+  });
+
+  el.btnExportCsvData.addEventListener('click', () => {
+    const p = getPayPeriod(currentPeriodYM.year, currentPeriodYM.month, data.settings.salaryStartDay);
+    const list = data.entries.filter(e => e.date >= p.start && e.date <= p.end);
+    exportCsv(list, `잔업기록_${p.year}${pad2(p.month)}월분.csv`);
+  });
+
+  // Large text toggle applies and saves immediately
+  el.setLargeText.addEventListener('change', () => {
+    const on = el.setLargeText.checked;
+    data.settings.largeText = on;
+    applyLargeText(on);
+    saveData();
+    showToast(on ? '큰 글씨 모드를 켰어요.' : '기본 글씨 크기로 돌아왔어요.');
+  });
+
+  // Settings live preview
+  ['setStartDay', 'setBaseWage', 'otMode', 'otMult', 'otFixedHourly',
+   'eduMode', 'eduMult', 'eduFixedHourly', 'eduFixedEntry',
+   'holMode', 'holDefaultHours', 'holMult', 'holOver8Mult', 'holFixedDaily', 'holFixedHourly'
+  ].forEach(key => {
+    el[key].addEventListener('input', syncSettingsVisibility);
+    el[key].addEventListener('change', syncSettingsVisibility);
+  });
+
+  el.settingsForm.addEventListener('submit', ev => {
+    ev.preventDefault();
+    data.settings = readSettingsFromForm();
+    applyLargeText(data.settings.largeText);
+    saveData();
+    currentPeriodYM = getSalaryMonthForDate(selectedDate, data.settings.salaryStartDay);
+    showToast('설정을 저장했어요.');
+    syncSettingsVisibility();
+  });
+
+  // Backup / Restore / Clear
+  el.btnBackupJson.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `잔업기록_백업_${getTodayStr()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+    showToast('JSON 백업 파일을 내려받았어요.');
+  });
+
+  el.btnRestoreJson.addEventListener('click', () => el.restoreFileInput.click());
+  el.restoreFileInput.addEventListener('change', () => {
+    const file = el.restoreFileInput.files && el.restoreFileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.entries)) {
+          throw new Error('형식 불일치');
+        }
+        data = {
+          settings: mergeSettings(parsed.settings),
+          entries: parsed.entries
+        };
+        applyLargeText(data.settings.largeText);
+        saveData();
+        currentPeriodYM = getSalaryMonthForDate(getTodayStr(), data.settings.salaryStartDay);
+        loadSettingsToForm();
+        showToast('백업 데이터를 복원했어요.');
+      } catch (err) {
+        showToast('올바른 백업 JSON 파일이 아니에요.');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+    el.restoreFileInput.value = '';
+  });
+
+  el.btnExportCsvSettings.addEventListener('click', () => {
+    exportCsv(data.entries, `잔업기록_전체_${getTodayStr()}.csv`);
+  });
+
+  el.btnClearAll.addEventListener('click', () => {
+    if (!window.confirm('저장된 모든 기록을 삭제할까요? (설정은 유지돼요)')) return;
+    data.entries = [];
+    saveData();
+    renderDataTab();
+    showToast('모든 기록을 삭제했어요.');
+  });
+
+  // Service Worker registration (only on http/https so file:// works cleanly)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // Init
+  populateDropdowns();
+  applyLargeText(data.settings.largeText);
+  resetFormToNew(getTodayStr());
+  loadSettingsToForm();
+  switchTab('input');
+})();
+</script>
+</body>
+</html>
